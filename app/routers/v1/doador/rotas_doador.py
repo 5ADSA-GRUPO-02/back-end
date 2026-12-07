@@ -34,6 +34,9 @@ from app.services.alerta_radar_service import AlertaRadarService
 
 from app.services.doacao_service import DoacaoService
 
+from app.services.inteligencia_service import InteligenciaService
+from app.services.inteligencia_ia_service import InteligenciaIAService
+
 router = APIRouter()
 
 @router.post("/login", response_model=TokenResponse, summary="Autenticar Doador e Gerar Token JWT")
@@ -277,4 +280,46 @@ def registrar_doacao(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Erro interno ao registrar a doação."
+        )
+
+
+@router.get(
+    "/insights",
+    summary="Consultar inteligência e indicadores de toda a rede HemoConnect"
+)
+def obter_insights_rede(
+    doador_logado: Doador = Depends(obter_doador_atual),
+    db: Session = Depends(get_db)
+):
+    """
+    Retorna indicadores consolidados de toda a rede HemoConnect,
+    gráficos e três insights gerados pelo Azure AI.
+    """
+
+    try:
+        # 1. Calcula os indicadores reais no PostgreSQL
+        indicadores_service = InteligenciaService(db)
+        indicadores = indicadores_service.obter_indicadores()
+
+        # 2. Gera os três insights com Azure AI
+        ia_service = InteligenciaIAService()
+        insights = ia_service.gerar_insights(indicadores)
+
+        # 3. Retorna os dados para o aplicativo
+        return {
+            "resumo": indicadores["resumo"],
+            "graficos": indicadores["graficos"],
+            "insights": insights
+        }
+
+    except Exception:
+        import logging
+
+        logging.exception(
+            "Erro ao gerar inteligência da rede HemoConnect."
+        )
+
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Não foi possível gerar os indicadores de inteligência."
         )

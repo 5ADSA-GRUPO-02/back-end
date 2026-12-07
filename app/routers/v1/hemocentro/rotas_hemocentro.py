@@ -441,3 +441,56 @@ def obter_dashboard_geral(
     return service.obter_dashboard(
         gestor_logado.hemocentro_id
     )
+
+
+
+@router.put(
+    "/alertas-radar/{alerta_id}",
+    response_model=AlertaRadarResponse,
+    summary="Editar alerta do Radar Inteligente"
+)
+def editar_alerta_radar(
+    alerta_id: int,
+    dados: AlertaRadarCreate,
+    gestor_logado: GestorHemocentro = Depends(obter_gestor_atual),
+    db: Session = Depends(get_db)
+):
+    try:
+        service = HemocentroService(db)
+
+        return service.editar_alerta_radar(
+            alerta_id=alerta_id,
+            hemocentro_id=gestor_logado.hemocentro_id,
+            dados=dados
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+@router.put(
+    "/campanhas/{campanha_id}",
+    response_model=CampanhaResponse,
+    summary="Editar campanha"
+)
+def editar_campanha(
+    campanha_id: int,
+    dados: CampanhaCreate,
+    gestor_logado: GestorHemocentro = Depends(obter_gestor_atual),
+    db: Session = Depends(get_db)
+):
+    try:
+        service = HemocentroService(db)
+
+        return service.editar_campanha(
+            campanha_id=campanha_id,
+            hemocentro_id=gestor_logado.hemocentro_id,
+            dados=dados
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )

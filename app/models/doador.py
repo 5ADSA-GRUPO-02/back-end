@@ -4,6 +4,7 @@ from sqlalchemy import String, Date, Numeric, Boolean, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import BaseEntity, TimestampMixin
 
+
 class Doador(BaseEntity, TimestampMixin):
     """
     Entidade Doador (tabela 'usuarios' do banco de dados).

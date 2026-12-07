@@ -233,7 +233,54 @@ class HemocentroService:
         self.db.commit()
         self.db.refresh(campanha)
         return campanha
+    def editar_campanha(
+        self,
+        campanha_id: int,
+        hemocentro_id: int,
+        dados: CampanhaCreate
+    ) -> Campanha:
 
+        campanha = (
+            self.db.query(Campanha)
+            .filter(
+                Campanha.id == campanha_id,
+                Campanha.hemocentro_id == hemocentro_id
+            )
+            .first()
+        )
+
+        if not campanha:
+            raise ValueError(
+                "Campanha não encontrada para este hemocentro."
+            )
+
+        if dados.data_fim < dados.data_inicio:
+            raise ValueError(
+                "A data de término não pode ser anterior à data de início."
+            )
+
+        if dados.meta_doacoes <= 0:
+            raise ValueError(
+                "A meta de doações deve ser maior que zero."
+            )
+
+        campanha.nome_campanha = dados.nome_campanha
+        campanha.descricao = dados.descricao
+        campanha.imagem_banner_url = dados.imagem_banner_url
+        campanha.tipos_sanguineos_foco = dados.tipos_sanguineos_foco
+        campanha.data_inicio = dados.data_inicio
+        campanha.data_fim = dados.data_fim
+        campanha.horario_funcionamento = dados.horario_funcionamento
+        campanha.meta_doacoes = dados.meta_doacoes
+
+        try:
+            self.db.commit()
+            self.db.refresh(campanha)
+            return campanha
+
+        except Exception:
+            self.db.rollback()
+            raise
 
     def emitir_alerta_radar(
         self,
@@ -263,6 +310,52 @@ class HemocentroService:
         self.db.refresh(alerta)
 
         return alerta
+
+
+    def editar_alerta_radar(
+        self,
+        alerta_id: int,
+        hemocentro_id: int,
+        dados: AlertaRadarCreate
+    ) -> AlertaRadar:
+
+        # Busca o alerta garantindo que pertence ao hemocentro autenticado
+        alerta = (
+            self.db.query(AlertaRadar)
+            .filter(
+                AlertaRadar.id == alerta_id,
+                AlertaRadar.hemocentro_id == hemocentro_id
+            )
+            .first()
+        )
+
+        if not alerta:
+            raise ValueError(
+                "Alerta não encontrado para este hemocentro."
+            )
+
+        # Impede a edição de alertas encerrados
+        if alerta.status_alerta != "Ativo":
+            raise ValueError(
+                "Não é possível editar um alerta encerrado."
+            )
+
+        # Atualiza os dados
+        alerta.tipo_sanguineo_alvo = dados.tipo_sanguineo_alvo
+        alerta.grau_urgencia = dados.grau_urgencia
+        alerta.raio_km = dados.raio_km
+        alerta.mensagem = dados.mensagem
+        alerta.duracao = dados.duracao
+
+        try:
+            self.db.commit()
+            self.db.refresh(alerta)
+            return alerta
+
+        except Exception:
+            self.db.rollback()
+            raise
+
 
     def registrar_doacao_concluida(self, dados: DoacaoCreate) -> HistoricoDoacao:
         """

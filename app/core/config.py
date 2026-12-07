@@ -21,6 +21,44 @@ class Settings(BaseModel):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7
 
+        # Azure AI Foundry
+    # AZURE_AI_PROJECT_ENDPOINT: str = os.getenv(
+    #     "AZURE_AI_PROJECT_ENDPOINT", ""
+    # )
+
+    # AZURE_AI_MODEL: str = os.getenv(
+    #     "AZURE_AI_MODEL", ""
+    # )
+    #     # Azure AI Foundry - Inteligência
+    # AZURE_AI_BASE_URL: str = os.getenv(
+    #     "AZURE_AI_BASE_URL", ""
+    # )
+
+    # AZURE_AI_API_KEY: str = os.getenv(
+    #     "AZURE_AI_API_KEY",
+    #     os.getenv("AZURE_OPENAI_API_KEY", "")
+    # )
+    
+        # Azure AI Foundry - configurações existentes
+    AZURE_AI_PROJECT_ENDPOINT: str = os.getenv(
+        "AZURE_AI_PROJECT_ENDPOINT", ""
+    )
+
+    # Azure AI Foundry - Inteligência HemoConnect
+    AZURE_AI_BASE_URL: str = os.getenv(
+        "AZURE_AI_BASE_URL", ""
+    )
+
+    AZURE_AI_API_KEY: str = os.getenv(
+        "AZURE_AI_API_KEY",
+        os.getenv("AZURE_OPENAI_API_KEY", "")
+    )
+
+    AZURE_AI_MODEL: str = os.getenv(
+        "AZURE_AI_MODEL",
+        os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini")
+    )
+
     @property
     def DATABASE_URL(self) -> str:
         url_direta = os.getenv("DATABASE_URL")
